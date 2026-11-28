@@ -1,0 +1,69 @@
+using BepInEx.Configuration;
+
+namespace SaS1Tweaks
+{
+    internal static class GlobalSettings
+    {
+        internal const string PriorityMidpoint = "Midpoint";
+        internal const string PriorityPlayer1 = "Player 1";
+        internal const string PriorityPlayer2 = "Player 2";
+
+        internal static readonly string[] PriorityModes =
+        {
+            PriorityMidpoint, PriorityPlayer1, PriorityPlayer2
+        };
+
+        internal static ConfigEntry<bool> Player1AimsCamera;
+        internal static ConfigEntry<bool> Player2AimsCamera;
+        internal static ConfigEntry<bool> Player1MovesCameraWhenAiming;
+        internal static ConfigEntry<bool> Player2MovesCameraWhenAiming;
+        internal static ConfigEntry<string> CameraPriority;
+        internal static ConfigEntry<bool> P2FinisherEffects;
+        internal static ConfigEntry<bool> P2HitEffects;
+        internal static ConfigEntry<bool> SuppressMenuTeleport;
+
+        internal static ConfigEntry<string> P1AimsCameraBindEntry;
+        internal static ConfigEntry<string> TogglePriorityBindEntry;
+        internal static ConfigEntry<string> CyclePriorityBindEntry;
+
+        internal static Keybind P1AimsCameraBind;
+        internal static Keybind TogglePriorityBind;
+        internal static Keybind CyclePriorityBind;
+
+        internal static void Bind(ConfigFile config)
+        {
+            Player1AimsCamera = config.Bind("Camera", "Player1AimsCamera", true,
+                "When true, Player 1's look input pans the camera. Turn it off to stop P1 from moving the view.");
+            Player2AimsCamera = config.Bind("Camera", "Player2AimsCamera", true,
+                "When true, Player 2's look input pans the shared camera. Turn it off to stop P2 from moving the view.");
+            Player1MovesCameraWhenAiming = config.Bind("Camera", "Player1MovesCameraWhenAiming", true,
+                "When true, Player 1's aim moves the camera. Turn it off to keep the camera fixed while P1 aims.");
+            Player2MovesCameraWhenAiming = config.Bind("Camera", "Player2MovesCameraWhenAiming", true,
+                "When true, Player 2's aim moves the shared camera. Turn it off to keep the camera fixed while P2 aims.");
+            CameraPriority = config.Bind("Camera", "CameraPriority", PriorityMidpoint,
+                new ConfigDescription(
+                    "Which player the shared co-op camera centres on. Midpoint is vanilla. Player 1 and Player 2 follow that player.",
+                    new AcceptableValueList<string>(PriorityModes)));
+            P2FinisherEffects = config.Bind("Camera", "P2FinisherEffects", true,
+                "Mirrors Player 2's finisher camera framing and zoom to the shared camera. Vanilla applies those changes only to P2's unused camera.");
+            P2HitEffects = config.Bind("Camera", "P2HitEffects", true,
+                "Mirrors Player 2's hit quake to the shared camera. Vanilla applies direct P2 quake writes only to P2's unused camera.");
+
+            SuppressMenuTeleport = config.Bind("Co-op", "SuppressMenuTeleport", true,
+                "When enabled, closing a menu or dialog will not teleport the menu opener to their co-op partner.");
+
+            P1AimsCameraBindEntry = config.Bind("Keybinds", "P1 Aims Camera", "None|F1|-29|-20|1",
+                "Toggle Player 1 Aims Camera. Default keyboard F1, gamepad RS+LB.");
+            TogglePriorityBindEntry = config.Bind("Keybinds", "Toggle Camera Priority", "None|F2|-29|-21|1",
+                "Toggle camera priority for the pressing player. Default keyboard F2, gamepad RS+LT.");
+            CyclePriorityBindEntry = config.Bind("Keybinds", "Cycle Camera Priority", "None|F3|-29|-19|1",
+                "Cycle camera priority Midpoint -> Player 1 -> Player 2. Default keyboard F3, gamepad RS+RT.");
+
+            P1AimsCameraBind = new Keybind(P1AimsCameraBindEntry);
+            TogglePriorityBind = new Keybind(TogglePriorityBindEntry);
+            CyclePriorityBind = new Keybind(CyclePriorityBindEntry);
+        }
+
+        internal static string Priority => CameraPriority != null ? CameraPriority.Value : PriorityMidpoint;
+    }
+}
