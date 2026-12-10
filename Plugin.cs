@@ -1,11 +1,15 @@
 using System;
 using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Timers;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.NET.Common;
 using HarmonyLib;
+using ProjectTower.director;
+using ProjectTower.gamestate;
 
 namespace SaS1Tweaks
 {
@@ -25,7 +29,20 @@ namespace SaS1Tweaks
 
         internal PlayerTweaks GetTweaks(int playerId)
         {
-            return playerId == 1 ? Player2 : Player1;
+            return PlayerSlot(playerId) == 1 ? Player1 : Player2;
+        }
+
+        /// <summary>
+        ///     Maps a raw Player.ID to the Player 1 or Player 2 tab. Player 1 is the main player and
+        ///     Player 2 is the co-op player, regardless of which object index the game assigned.
+        /// </summary>
+        internal static int PlayerSlot(int playerId)
+        {
+            if (playerId == GameStateManager.mainPlayerIdx)
+                return 1;
+            if (playerId == GameStateManager.coopPlayerIdx)
+                return 2;
+            return playerId == 1 ? 2 : 1;
         }
 
         public override void Load()
@@ -53,8 +70,39 @@ namespace SaS1Tweaks
 
             StartConfigWatcher();
             HarmonyInstance.PatchAll();
+            VerifyPatch(typeof(CamMgr), "Update", "transpiler");
 
             Log.LogInfo(PluginInfo.PluginName + " v" + PluginInfo.PluginVersion + " loaded.");
+        }
+
+        private void VerifyPatch(Type type, string methodName, string kind)
+        {
+            MethodBase method = AccessTools.Method(type, methodName);
+            Patches info = method == null ? null : Harmony.GetPatchInfo(method);
+            int count = 0;
+            if (info != null)
+            {
+                switch (kind)
+                {
+                    case "prefix":
+                        count = info.Prefixes.Count(p => p.owner == HarmonyInstance.Id);
+                        break;
+                    case "postfix":
+                        count = info.Postfixes.Count(p => p.owner == HarmonyInstance.Id);
+                        break;
+                    case "finalizer":
+                        count = info.Finalizers.Count(p => p.owner == HarmonyInstance.Id);
+                        break;
+                    case "transpiler":
+                        count = info.Transpilers.Count(p => p.owner == HarmonyInstance.Id);
+                        break;
+                }
+            }
+
+            if (count > 0)
+                Log.LogInfo("[Tweaks] " + type.Name + "." + methodName + " " + kind + " active.");
+            else
+                Log.LogWarning("[Tweaks] " + type.Name + "." + methodName + " " + kind + " NOT active.");
         }
 
         public override bool Unload()

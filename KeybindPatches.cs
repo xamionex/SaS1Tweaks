@@ -88,15 +88,13 @@ namespace SaS1Tweaks
 
         private static void ToggleAim(int playerId)
         {
-            if (playerId != 0 && playerId != 1)
-                return;
-
-            var entry = playerId == 0 ? GlobalSettings.Player1AimsCamera : GlobalSettings.Player2AimsCamera;
+            int slot = SaS1Tweaks.PlayerSlot(playerId);
+            var entry = slot == 1 ? GlobalSettings.Player1AimsCamera : GlobalSettings.Player2AimsCamera;
             if (entry == null)
                 return;
 
             entry.Value = !entry.Value;
-            Info("Player " + (playerId + 1) + " aims camera -> " + (entry.Value ? "ON" : "OFF"));
+            Info("Player " + slot + " aims camera -> " + (entry.Value ? "ON" : "OFF"));
         }
 
         private static void TogglePriority(int playerId)
@@ -104,18 +102,10 @@ namespace SaS1Tweaks
             if (GlobalSettings.CameraPriority == null)
                 return;
 
+            int slot = SaS1Tweaks.PlayerSlot(playerId);
+            string target = slot == 1 ? GlobalSettings.PriorityPlayer1 : GlobalSettings.PriorityPlayer2;
             string current = GlobalSettings.Priority;
-            string next;
-            if (playerId == 0)
-                next = current == GlobalSettings.PriorityPlayer1
-                    ? GlobalSettings.PriorityMidpoint
-                    : GlobalSettings.PriorityPlayer1;
-            else if (playerId == 1)
-                next = current == GlobalSettings.PriorityPlayer2
-                    ? GlobalSettings.PriorityMidpoint
-                    : GlobalSettings.PriorityPlayer2;
-            else
-                return;
+            string next = current == target ? GlobalSettings.PriorityMidpoint : target;
 
             GlobalSettings.CameraPriority.Value = next;
             Info("Camera priority -> " + next);

@@ -11,6 +11,7 @@ using ProjectTower.player;
 
 namespace SaS1Tweaks
 {
+    [HarmonyPatch]
     internal static class CameraPatches
     {
         private static readonly AccessTools.FieldRef<CamMgr, Player> CamPlayer =
@@ -89,7 +90,7 @@ namespace SaS1Tweaks
             if (owner == null)
                 return look * 150f;
 
-            bool playerTwo = owner.ID != 0;
+            bool playerTwo = owner.ID == GameStateManager.coopPlayerIdx;
             bool aims = playerTwo
                 ? GlobalSettings.Player2AimsCamera == null || GlobalSettings.Player2AimsCamera.Value
                 : GlobalSettings.Player1AimsCamera == null || GlobalSettings.Player1AimsCamera.Value;
@@ -118,13 +119,13 @@ namespace SaS1Tweaks
             string mode = GlobalSettings.Priority;
             if (mode == GlobalSettings.PriorityPlayer1)
             {
-                Player p = PlayerById(0);
+                Player p = PlayerById(GameStateManager.mainPlayerIdx);
                 if (p?.camMgr != null)
                     return p.camMgr.gScroll;
             }
             else if (mode == GlobalSettings.PriorityPlayer2)
             {
-                Player p = PlayerById(1);
+                Player p = PlayerById(GameStateManager.coopPlayerIdx);
                 if (p?.camMgr != null)
                     return p.camMgr.gScroll;
             }
