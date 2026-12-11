@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -15,6 +16,7 @@ namespace SaS1Tweaks
 {
     [BepInPlugin(PluginInfo.PluginGuid, PluginInfo.PluginName, PluginInfo.PluginVersion)]
     [BepInDependency("amione.SaS1ModOptions", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("LeonUzumakiX.SaSTogether", BepInDependency.DependencyFlags.SoftDependency)]
     public class SaS1Tweaks : BasePlugin
     {
         internal static SaS1Tweaks Instance;
@@ -56,6 +58,7 @@ namespace SaS1Tweaks
                 "Temporarily hide inventory entries with invalid catalog indexes so the item picker cannot crash on a corrupt save.");
 
             GlobalSettings.Bind(Config);
+            HookMatchmakingGuard(Config);
 
             var modOptionsType = Type.GetType("SaS1ModOptions.SaS1ModOptions, amione.SaS1ModOptions");
             if (modOptionsType != null)
@@ -174,6 +177,32 @@ namespace SaS1Tweaks
                 orderBase + 7, false, null, true);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(tweaks.NoSaltDrop, "Tweaks", category, "No Salt Drop on Death",
                 orderBase + 8);
+        }
+
+        /// <summary>
+        ///     Every per-player Tweaks entry is a gameplay change for matchmaking purposes. The
+        ///     values are already bound; this reports whether any of them is currently non-default
+        ///     and rechecks the full set whenever one of them changes.
+        /// </summary>
+        private void HookMatchmakingGuard(ConfigFile configFile)
+        {
+            var settings = new Dictionary<ConfigEntryBase, string>();
+            AddTweaks(settings, Player1, "Player 1");
+            AddTweaks(settings, Player2, "Player 2");
+            SaSTogetherBridge.Hook(configFile, PluginInfo.PluginGuid, settings);
+        }
+
+        private static void AddTweaks(Dictionary<ConfigEntryBase, string> settings, PlayerTweaks tweaks, string player)
+        {
+            settings[tweaks.HealthRegen] = "Tweaks " + player + " Health Regen";
+            settings[tweaks.StaminaRegen] = "Tweaks " + player + " Stamina Regen";
+            settings[tweaks.ManaRegen] = "Tweaks " + player + " Mana Regen";
+            settings[tweaks.DamageMultiplier] = "Tweaks " + player + " Damage Multiplier";
+            settings[tweaks.DefenseMultiplier] = "Tweaks " + player + " Defense Multiplier";
+            settings[tweaks.BlockStaminaMultiplier] = "Tweaks " + player + " Block Stamina Multiplier";
+            settings[tweaks.ParryWindowMultiplier] = "Tweaks " + player + " Parry Window Multiplier";
+            settings[tweaks.DropRateMultiplier] = "Tweaks " + player + " Drop Rate Multiplier";
+            settings[tweaks.NoSaltDrop] = "Tweaks " + player + " No Salt Drop";
         }
 
         private void StartConfigWatcher()
