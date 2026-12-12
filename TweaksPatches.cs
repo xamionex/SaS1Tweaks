@@ -111,7 +111,6 @@ namespace SaS1Tweaks
         [HarmonyPrefix]
         private static void HitDamage_Damage_Prefix(Character c, Particle p, bool block)
         {
-            _blockTarget = block ? c : null;
             _hValScaled = false;
 
             if (p == null || p.owner < 0 || p.owner >= CharMgr.character.Length)
@@ -151,8 +150,13 @@ namespace SaS1Tweaks
                 Array.Copy(_hValBackup, HitManager.hVal, HitManager.hVal.Length);
                 _hValScaled = false;
             }
+        }
 
-            _blockTarget = null;
+        [HarmonyPatch(typeof(HitBlock), "AdjustBlockedPoiseVal")]
+        [HarmonyPostfix]
+        private static void HitBlock_AdjustBlockedPoiseVal_Postfix(Character c)
+        {
+            _blockTarget = c;
         }
 
         [HarmonyPatch(typeof(CharStats), "GetAdjustedDamage")]
@@ -176,7 +180,7 @@ namespace SaS1Tweaks
             if (tweaks == null || __instance.parryFrame <= 0f)
                 return;
 
-            __instance.parryFrame *= tweaks.ParryWindowMultiplier.Value;
+            __instance.parryFrame = tweaks.ParryWindowFrames.Value / 60f;
         }
 
         [HarmonyPatch(typeof(CharUpdate), "BurnStamina")]
@@ -193,6 +197,13 @@ namespace SaS1Tweaks
             PlayerTweaks tweaks = GetTweaks(c);
             if (tweaks != null)
                 staminaBurn *= tweaks.BlockStaminaMultiplier.Value;
+        }
+
+        [HarmonyPatch(typeof(CharUpdate), "BurnStamina")]
+        [HarmonyFinalizer]
+        private static void CharUpdate_BurnStamina_Finalizer()
+        {
+            _blockTarget = null;
         }
 
         [HarmonyPatch(typeof(PlayerStats), "GetDropRate", new Type[0])]

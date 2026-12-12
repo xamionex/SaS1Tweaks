@@ -150,6 +150,8 @@ namespace SaS1Tweaks
                 "P2 Hit Effects", 307);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.SuppressMenuTeleport, "Tweaks",
                 "Co-op", "Suppress Menu Teleport", 308);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.P2CanTriggerDoors, "Tweaks",
+                "Co-op", "P2 Can Trigger Doors", 309);
 
             SaS1ModOptions.SaS1ModOptions.RegisterKeybind(GlobalSettings.P1AimsCameraBindEntry, "Tweaks",
                 "Camera", "P1 Aims Camera Keybind", 401);
@@ -171,8 +173,8 @@ namespace SaS1Tweaks
                 orderBase + 4, false, null, true);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(tweaks.BlockStaminaMultiplier, "Tweaks", category,
                 "Block Stamina Multiplier", orderBase + 5, false, null, true);
-            SaS1ModOptions.SaS1ModOptions.RegisterConfig(tweaks.ParryWindowMultiplier, "Tweaks", category,
-                "Parry Window Multiplier", orderBase + 6, false, null, true);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(tweaks.ParryWindowFrames, "Tweaks", category,
+                "Parry Window (frames)", orderBase + 6);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(tweaks.DropRateMultiplier, "Tweaks", category, "Drop Rate Multiplier",
                 orderBase + 7, false, null, true);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(tweaks.NoSaltDrop, "Tweaks", category, "No Salt Drop on Death",
@@ -200,7 +202,7 @@ namespace SaS1Tweaks
             settings[tweaks.DamageMultiplier] = "Tweaks " + player + " Damage Multiplier";
             settings[tweaks.DefenseMultiplier] = "Tweaks " + player + " Defense Multiplier";
             settings[tweaks.BlockStaminaMultiplier] = "Tweaks " + player + " Block Stamina Multiplier";
-            settings[tweaks.ParryWindowMultiplier] = "Tweaks " + player + " Parry Window Multiplier";
+            settings[tweaks.ParryWindowFrames] = "Tweaks " + player + " Parry Window (frames)";
             settings[tweaks.DropRateMultiplier] = "Tweaks " + player + " Drop Rate Multiplier";
             settings[tweaks.NoSaltDrop] = "Tweaks " + player + " No Salt Drop";
         }

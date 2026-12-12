@@ -121,13 +121,23 @@ namespace SaS1Tweaks
             {
                 Player p = PlayerById(GameStateManager.mainPlayerIdx);
                 if (p?.camMgr != null)
+                {
+                    Character c = GetCharacter(p);
+                    if (c != null)
+                        return c.loc;
                     return p.camMgr.gScroll;
+                }
             }
             else if (mode == GlobalSettings.PriorityPlayer2)
             {
                 Player p = PlayerById(GameStateManager.coopPlayerIdx);
                 if (p?.camMgr != null)
+                {
+                    Character c = GetCharacter(p);
+                    if (c != null)
+                        return c.loc;
                     return p.camMgr.gScroll;
+                }
             }
 
             return midpoint;

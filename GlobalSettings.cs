@@ -21,6 +21,7 @@ namespace SaS1Tweaks
         internal static ConfigEntry<bool> P2FinisherEffects;
         internal static ConfigEntry<bool> P2HitEffects;
         internal static ConfigEntry<bool> SuppressMenuTeleport;
+        internal static ConfigEntry<bool> P2CanTriggerDoors;
 
         internal static ConfigEntry<string> P1AimsCameraBindEntry;
         internal static ConfigEntry<string> TogglePriorityBindEntry;
@@ -34,11 +35,11 @@ namespace SaS1Tweaks
         {
             Player1AimsCamera = config.Bind("Camera", "Player1AimsCamera", true,
                 "When true, Player 1's look input pans the camera. Turn it off to stop P1 from moving the view.");
-            Player2AimsCamera = config.Bind("Camera", "Player2AimsCamera", true,
+            Player2AimsCamera = config.Bind("Camera", "Player2AimsCamera", false,
                 "When true, Player 2's look input pans the shared camera. Turn it off to stop P2 from moving the view.");
-            Player1MovesCameraWhenAiming = config.Bind("Camera", "Player1MovesCameraWhenAiming", true,
+            Player1MovesCameraWhenAiming = config.Bind("Camera", "Player1MovesCameraWhenAiming", false,
                 "When true, Player 1's aim moves the camera. Turn it off to keep the camera fixed while P1 aims.");
-            Player2MovesCameraWhenAiming = config.Bind("Camera", "Player2MovesCameraWhenAiming", true,
+            Player2MovesCameraWhenAiming = config.Bind("Camera", "Player2MovesCameraWhenAiming", false,
                 "When true, Player 2's aim moves the shared camera. Turn it off to keep the camera fixed while P2 aims.");
             CameraPriority = config.Bind("Camera", "CameraPriority", PriorityMidpoint,
                 new ConfigDescription(
@@ -51,6 +52,10 @@ namespace SaS1Tweaks
 
             SuppressMenuTeleport = config.Bind("Co-op", "SuppressMenuTeleport", true,
                 "When enabled, closing a menu or dialog will not teleport the menu opener to their co-op partner.");
+
+            P2CanTriggerDoors = config.Bind("Co-op", "P2 Can Trigger Doors", true,
+                "When enabled, Player 2 can lead through layer-change doors in shared-screen co-op. " +
+                "Player 1 is moved to Player 2's destination instead of Player 2 being snapped back.");
 
             P1AimsCameraBindEntry = config.Bind("Keybinds", "P1 Aims Camera", "None|F1|-29|-20|1",
                 "Toggle Player 1 Aims Camera. Default keyboard F1, gamepad RS+LB.");

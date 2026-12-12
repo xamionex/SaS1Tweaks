@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using LootEdit;
 using LootEdit.loot;
 using ProjectTower.player;
 
@@ -21,6 +22,8 @@ namespace SaS1Tweaks
             new List<KeyValuePair<int, InvLoot>>();
 
         private static PlayerInv _inventory;
+
+        private static readonly HashSet<int> ReportedSlots = new HashSet<int>();
 
         [HarmonyPatch(typeof(InvPicker), "CreateList")]
         [HarmonyPrefix]
@@ -72,6 +75,34 @@ namespace SaS1Tweaks
         {
             Restore();
             return __exception;
+        }
+
+        [HarmonyPatch(typeof(PlayerInv), "GetLootFromIdx")]
+        [HarmonyPrefix]
+        private static bool GetLootFromIdx_Prefix(PlayerInv __instance, int idx, ref LootDef __result)
+        {
+            if (SaS1Tweaks.SkipInvalidInventoryItems == null ||
+                !SaS1Tweaks.SkipInvalidInventoryItems.Value)
+                return true;
+
+            if (__instance?.inventory == null || idx < 0 || idx >= __instance.inventory.Length)
+            {
+                __result = null;
+                return false;
+            }
+
+            InvLoot loot = __instance.inventory[idx];
+            if (loot == null || IsValid(loot))
+                return true;
+
+            __result = null;
+            if (ReportedSlots.Add(idx) && SaS1Tweaks.Instance != null)
+            {
+                SaS1Tweaks.Instance.Log.LogWarning("Skipping invalid main inventory item in slot " + idx +
+                    " (category " + loot.category + ", catalogIdx " + loot.catalogIdx + ").");
+            }
+
+            return false;
         }
 
         private static bool IsValid(InvLoot loot)

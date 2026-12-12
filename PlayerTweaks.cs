@@ -13,7 +13,7 @@ namespace SaS1Tweaks
         public readonly ConfigEntry<float> DamageMultiplier;
         public readonly ConfigEntry<float> DefenseMultiplier;
         public readonly ConfigEntry<float> BlockStaminaMultiplier;
-        public readonly ConfigEntry<float> ParryWindowMultiplier;
+        public readonly ConfigEntry<int> ParryWindowFrames;
         public readonly ConfigEntry<float> DropRateMultiplier;
         public readonly ConfigEntry<bool> NoSaltDrop;
 
@@ -38,9 +38,10 @@ namespace SaS1Tweaks
             BlockStaminaMultiplier = config.Bind(section, "BlockStaminaMultiplier", 1f,
                 new ConfigDescription("Stamina consumed when blocking. 1 is vanilla.",
                     new AcceptableValueRange<float>(0f, 5f)));
-            ParryWindowMultiplier = config.Bind(section, "ParryWindowMultiplier", 1f,
-                new ConfigDescription("Length of the parry window. 1 is vanilla.",
-                    new AcceptableValueRange<float>(0.5f, 5f)));
+            ParryWindowFrames = config.Bind(section, "Parry Window (frames)", 12,
+                new ConfigDescription(
+                    "Length of the parry window in frames at 60 fps. SaS1 vanilla is 12 frames (0.2 s).",
+                    new AcceptableValueRange<int>(0, 60)));
             DropRateMultiplier = config.Bind(section, "DropRateMultiplier", 1f,
                 new ConfigDescription("Item drop rate for this player. 1 is vanilla.",
                     new AcceptableValueRange<float>(0.1f, 10f)));

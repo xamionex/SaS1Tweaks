@@ -1,9 +1,15 @@
 using System;
+using System.Reflection;
+using System.Text;
 using HarmonyLib;
+using MapEdit;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using ProjectTower;
 using ProjectTower.config;
+using ProjectTower.game;
 using ProjectTower.gamestate;
+using ProjectTower.hud;
 using ProjectTower.player;
 
 namespace SaS1Tweaks
@@ -13,10 +19,22 @@ namespace SaS1Tweaks
     {
         private static readonly bool[,] Held = new bool[3, 5];
 
+        private static string _statusMessage = "";
+        private static int _messageEndTime;
+
+        private static bool _devToolsChecked;
+        private static FieldInfo _devToolsInstanceField;
+        private static PropertyInfo _devToolsGlobalProperty;
+        private static object _devToolsGlobalInstance;
+        private static FieldInfo _freeCamActiveField;
+
         [HarmonyPatch(typeof(PlayerMgr), "Update")]
         [HarmonyPostfix]
         private static void PlayerMgr_Update_Postfix()
         {
+            if (IsDevToolsFreeCamActive())
+                return;
+
             if (GameStateManager.gameState != 1)
                 return;
 
@@ -94,7 +112,7 @@ namespace SaS1Tweaks
                 return;
 
             entry.Value = !entry.Value;
-            Info("Player " + slot + " aims camera -> " + (entry.Value ? "ON" : "OFF"));
+            Announce("Player " + slot + " aims camera -> " + (entry.Value ? "ON" : "OFF"));
         }
 
         private static void TogglePriority(int playerId)
@@ -108,7 +126,7 @@ namespace SaS1Tweaks
             string next = current == target ? GlobalSettings.PriorityMidpoint : target;
 
             GlobalSettings.CameraPriority.Value = next;
-            Info("Camera priority -> " + next);
+            Announce("Camera priority -> " + next);
         }
 
         private static void CyclePriority()
@@ -124,12 +142,94 @@ namespace SaS1Tweaks
                     : GlobalSettings.PriorityMidpoint;
 
             GlobalSettings.CameraPriority.Value = next;
-            Info("Camera priority -> " + next);
+            Announce("Camera priority -> " + next);
         }
 
-        private static void Info(string message)
+        /// <summary>
+        ///     True while SaS1DevTools freecam owns the camera. SaS1Tweaks keybinds are ignored
+        ///     there so the two mods do not fight over the same keyboard and gamepad input.
+        /// </summary>
+        private static bool IsDevToolsFreeCamActive()
+        {
+            try
+            {
+                if (!_devToolsChecked)
+                {
+                    _devToolsChecked = true;
+                    Type devToolsType = Type.GetType("SaS1DevTools.SaS1DevTools, amione.SaS1DevTools");
+                    if (devToolsType != null)
+                    {
+                        _devToolsInstanceField = devToolsType.GetField("Instance",
+                            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+                        _devToolsGlobalProperty = devToolsType.GetProperty("Global",
+                            BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+                    }
+                }
+
+                if (_devToolsInstanceField == null || _devToolsGlobalProperty == null)
+                    return false;
+
+                object instance = _devToolsInstanceField.GetValue(null);
+                if (instance == null)
+                    return false;
+
+                if (_devToolsGlobalInstance == null)
+                {
+                    _devToolsGlobalInstance = _devToolsGlobalProperty.GetValue(instance);
+                    if (_devToolsGlobalInstance != null)
+                    {
+                        _freeCamActiveField = _devToolsGlobalInstance.GetType().GetField("FreeCamActive",
+                            BindingFlags.Public | BindingFlags.Instance);
+                    }
+                }
+
+                if (_freeCamActiveField == null || _devToolsGlobalInstance == null)
+                    return false;
+
+                return (bool)_freeCamActiveField.GetValue(_devToolsGlobalInstance);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(GameDraw), "Draw")]
+        [HarmonyPostfix]
+        private static void GameDraw_Draw_Postfix()
+        {
+            try
+            {
+                if (GameStateManager.gameState != 1)
+                    return;
+
+                int now = Environment.TickCount;
+                if (!(_messageEndTime > now) || string.IsNullOrEmpty(_statusMessage))
+                    return;
+
+                float hd = ScrollManager.GetHdFactor();
+                SpriteTools.BeginAlpha();
+                try
+                {
+                    Text.DrawText(new StringBuilder(_statusMessage),
+                        new Vector2(100f * hd, 260f * hd), Color.Yellow, 0.45f * hd, 0);
+                }
+                finally
+                {
+                    SpriteTools.End();
+                }
+            }
+            catch
+            {
+                // Feedback must never break the game draw.
+            }
+        }
+
+        private static void Announce(string message)
         {
             SaS1Tweaks.Instance?.Log.LogInfo("[Tweaks] " + message);
+            _statusMessage = message;
+            _messageEndTime = Environment.TickCount + 1500;
         }
     }
 }
