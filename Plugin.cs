@@ -133,6 +133,10 @@ namespace SaS1Tweaks
             RegisterPlayerEntries("Player 2", Player2, 101);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(SkipInvalidInventoryItems, "Tweaks", "Inventory",
                 "Skip Invalid Inventory Items", 201);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.EnableExtraSaveSlots, "Tweaks", "Saves",
+                "Enable Extra Save Slots", 211);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.SaveSlots, "Tweaks", "Saves",
+                "Save Slots", 212);
 
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.Player1AimsCamera, "Tweaks", "Camera",
                 "Player 1 Aims Camera", 301);

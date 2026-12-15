@@ -30,6 +30,14 @@ Inventory:
 - Skip invalid inventory entries so a corrupt or modded item cannot crash the loadout picker or
   the main inventory. The save file is not modified.
 
+Saves:
+
+- Enable Extra Save Slots (default off) and Save Slots (10 to 40, default 20). When enabled, the
+  Load Game character list keeps the 2 column x 5 row layout, scrolls rows with the mouse wheel,
+  edge scrolling or selection, shows a scrollbar, and draws the 1-based slot number in the
+  top-left of every card. When disabled the vanilla 10 slot menu is used. Changing these
+  settings takes effect after restarting the game.
+
 Camera and co-op:
 
 - Aim camera toggles and camera priority for each player.

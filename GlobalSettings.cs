@@ -1,9 +1,15 @@
+using System;
 using BepInEx.Configuration;
 
 namespace SaS1Tweaks
 {
     internal static class GlobalSettings
     {
+        internal const int VanillaSaveSlots = 10;
+        internal const int MinSaveSlots = 10;
+        internal const int MaxSaveSlots = 40;
+        internal const int DefaultSaveSlots = 20;
+
         internal const string PriorityMidpoint = "Midpoint";
         internal const string PriorityPlayer1 = "Player 1";
         internal const string PriorityPlayer2 = "Player 2";
@@ -22,6 +28,8 @@ namespace SaS1Tweaks
         internal static ConfigEntry<bool> P2HitEffects;
         internal static ConfigEntry<bool> SuppressMenuTeleport;
         internal static ConfigEntry<bool> P2CanTriggerDoors;
+        internal static ConfigEntry<bool> EnableExtraSaveSlots;
+        internal static ConfigEntry<int> SaveSlots;
 
         internal static ConfigEntry<string> P1AimsCameraBindEntry;
         internal static ConfigEntry<string> TogglePriorityBindEntry;
@@ -64,11 +72,29 @@ namespace SaS1Tweaks
             CyclePriorityBindEntry = config.Bind("Keybinds", "Cycle Camera Priority", "None|F3|-29|-19|1",
                 "Cycle camera priority Midpoint -> Player 1 -> Player 2. Default keyboard F3, gamepad RS+RT.");
 
+            EnableExtraSaveSlots = config.Bind("Saves", "Enable Extra Save Slots", false,
+                "Opt in to more than the vanilla 10 save slots. When off, the character menu behaves like vanilla. " +
+                "Takes effect after restarting the game.");
+            SaveSlots = config.Bind("Saves", "Save Slots", DefaultSaveSlots,
+                new ConfigDescription(
+                    "Number of save slots in the Load Game menu when Enable Extra Save Slots is on (10-40). " +
+                    "The list scrolls when there are more rows than visible. Takes effect after restarting the game.",
+                    new AcceptableValueRange<int>(MinSaveSlots, MaxSaveSlots)));
+
             P1AimsCameraBind = new Keybind(P1AimsCameraBindEntry);
             TogglePriorityBind = new Keybind(TogglePriorityBindEntry);
             CyclePriorityBind = new Keybind(CyclePriorityBindEntry);
         }
 
         internal static string Priority => CameraPriority != null ? CameraPriority.Value : PriorityMidpoint;
+
+        internal static int GetSaveSlotCount()
+        {
+            if (EnableExtraSaveSlots?.Value != true) return VanillaSaveSlots;
+            var value = SaveSlots?.Value ?? DefaultSaveSlots;
+            if (value < MinSaveSlots) return MinSaveSlots;
+            if (value > MaxSaveSlots) return MaxSaveSlots;
+            return value;
+        }
     }
 }
