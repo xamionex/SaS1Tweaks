@@ -33,10 +33,11 @@ Inventory:
 Saves:
 
 - Enable Extra Save Slots (default off) and Save Slots (10 to 40, default 20). When enabled, the
-  Load Game character list keeps the 2 column x 5 row layout, scrolls rows with the mouse wheel,
-  edge scrolling or selection, shows a scrollbar, and draws the 1-based slot number in the
-  top-left of every card. When disabled the vanilla 10 slot menu is used. Changing these
-  settings takes effect after restarting the game.
+  Load Game character list keeps the 2 column x 5 row layout, scrolls rows with the mouse wheel or
+  selection, shows a scrollbar, and draws the 1-based slot number in the top-left of every card.
+  Up/Down move within the column and wrap to the opposite column at the top/bottom like vanilla;
+  Left/Right toggle between the two columns on the current row. When disabled the vanilla 10 slot
+  menu is used. Changing these settings takes effect after restarting the game.
 
 Camera and co-op:
 

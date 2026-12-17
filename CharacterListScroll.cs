@@ -9,6 +9,7 @@ using MapEdit;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ProjectTower;
+using ProjectTower.audio;
 using ProjectTower.character.draw;
 using ProjectTower.gamestate;
 using ProjectTower.hud;
@@ -27,18 +28,12 @@ namespace SaS1Tweaks
     internal static class CharacterListScroll
     {
         private const int VisibleRows = 5;
-        private const int EdgeRepeatMs = 140;
 
         private sealed class ListState
         {
             public int ScrollIndex;
             public int VisibleRows = 5;
             public int LastSelectedSlot = -1;
-            public bool EdgeScrolling;
-            public int EdgeNextMs;
-            public bool HasBounds;
-            public Rectangle ListRect;
-            public float LastRowHeight = 78f;
         }
 
         private static readonly ConditionalWeakTable<CharListLevel, ListState> States =
@@ -82,6 +77,76 @@ namespace SaS1Tweaks
             else if (row >= state.ScrollIndex + state.VisibleRows)
                 state.ScrollIndex = row - state.VisibleRows + 1;
             state.ScrollIndex = Clamp(state.ScrollIndex, 0, maxRow);
+        }
+
+        private static int ColumnSlots(int total, int col) =>
+            col == 0 ? (total + 1) / 2 : total / 2;
+
+        // Moves selection on the displayed row-major 2-column grid.
+        // Consumes the directional keys so MenuLevel.Update's vanilla linear navigation cannot also run.
+        private static void HandleGridNavigation(CharListLevel level, Player p, int total)
+        {
+            if (!ExtraSlotsEnabled || p == null || p.menuMgr == null || p.menuMgr.keys == null ||
+                p.menuMgr.transMode != 0 || p.menuMgr.curLev != 15 || total <= 1) return;
+            var owner = p.ID;
+            if (owner < 0 || owner >= PlayerMgr.player.Length) return;
+            var keyPlayer = PlayerMgr.player[owner];
+            if (keyPlayer == null) return;
+            var keys = p.menuMgr.keys;
+            var up = keys.GetUp(owner) > -1;
+            var down = keys.GetDown(owner) > -1;
+            var left = keys.GetLeft(owner) > -1;
+            var right = keys.GetRight(owner) > -1;
+            if (!up && !down && !left && !right) return;
+
+            keyPlayer.keyUp = false;
+            keyPlayer.keyDown = false;
+            keyPlayer.keyLeft = false;
+            keyPlayer.keyRight = false;
+
+            var old = Clamp(level.selected, 0, total - 1);
+            var next = old;
+            var row = old / 2;
+            var col = old % 2;
+            if (up)
+            {
+                if (row > 0)
+                {
+                    next = (row - 1) * 2 + col;
+                }
+                else
+                {
+                    var otherCol = 1 - col;
+                    var otherCount = ColumnSlots(total, otherCol);
+                    if (otherCount > 0)
+                        next = (otherCount - 1) * 2 + otherCol;
+                }
+            }
+            else if (down)
+            {
+                var colCount = ColumnSlots(total, col);
+                if (row + 1 < colCount)
+                {
+                    next = (row + 1) * 2 + col;
+                }
+                else
+                {
+                    var otherCol = 1 - col;
+                    if (ColumnSlots(total, otherCol) > 0)
+                        next = otherCol;
+                }
+            }
+            else if (left || right)
+            {
+                var otherCol = 1 - col;
+                if (row < ColumnSlots(total, otherCol))
+                    next = row * 2 + otherCol;
+            }
+
+            next = Clamp(next, 0, total - 1);
+            if (next == old) return;
+            level.selected = next;
+            Sound.PlaySnd("select");
         }
 
         private static void EnsureItemArray(CharListLevel level, int count)
@@ -151,6 +216,7 @@ namespace SaS1Tweaks
             var saves = Game1.charSaveList.charSaveChar;
             var total = saves.Length;
             if (__instance.selected < 0 || __instance.selected >= total) __instance.selected = 0;
+            HandleGridNavigation(__instance, p, total);
             EnsureSelectedVisible(__instance, state, total);
 
             if (StorageJobMgr.busy) return false;
@@ -165,40 +231,8 @@ namespace SaS1Tweaks
                 if (maxRow > 0)
                 {
                     state.ScrollIndex = Clamp(state.ScrollIndex + (up ? 1 : -1), 0, maxRow);
-                    state.EdgeNextMs = unchecked(Environment.TickCount + EdgeRepeatMs);
                 }
             }
-
-            state.EdgeScrolling = false;
-            if (MouseMgr.isActive && state.HasBounds && maxRow > 0)
-            {
-                var mouse = MouseMgr.mLoc;
-                var rect = state.ListRect;
-                if (mouse.X > rect.X && mouse.X < rect.Right)
-                {
-                    var rowHeight = state.LastRowHeight > 0f
-                        ? state.LastRowHeight
-                        : rect.Height / (float)state.VisibleRows;
-                    var band = Math.Max(16f, rowHeight * 1.5f);
-                    var dir = 0;
-                    if (mouse.Y >= rect.Y && mouse.Y <= rect.Y + band)
-                        dir = -1;
-                    else if (mouse.Y >= rect.Bottom - band && mouse.Y <= rect.Bottom)
-                        dir = 1;
-
-                    if (dir != 0)
-                    {
-                        state.EdgeScrolling = true;
-                        var now = Environment.TickCount;
-                        if (unchecked(now - state.EdgeNextMs) >= 0)
-                        {
-                            state.ScrollIndex = Clamp(state.ScrollIndex + dir, 0, maxRow);
-                            state.EdgeNextMs = unchecked(now + EdgeRepeatMs);
-                        }
-                    }
-                }
-            }
-            if (!state.EdgeScrolling) state.EdgeNextMs = 0;
 
             var firstSlot = state.ScrollIndex * 2;
             var lastSlot = Math.Min(total, firstSlot + state.VisibleRows * 2);
@@ -273,13 +307,6 @@ namespace SaS1Tweaks
             var total = saves.Length;
             var maxRow = MaxTopRow(total, state);
             state.ScrollIndex = Clamp(state.ScrollIndex, 0, maxRow);
-
-            var gridLeft = panel.X + (int)(16f * hdFactor);
-            var gridTop = panel.Y + (int)(56f * hdFactor);
-            state.ListRect = new Rectangle(gridLeft, gridTop, (int)((310f + 290f) * hdFactor),
-                (int)((4f * 80f + 78f) * hdFactor));
-            state.LastRowHeight = 80f * hdFactor;
-            state.HasBounds = true;
 
             var oldScroll = ScrollManager.scroll;
             var oldZoom = ScrollManager.zoom;
