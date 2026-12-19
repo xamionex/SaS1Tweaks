@@ -137,6 +137,8 @@ namespace SaS1Tweaks
                 "Enable Extra Save Slots", 211);
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.SaveSlots, "Tweaks", "Saves",
                 "Save Slots", 212);
+            SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.SaveOnLeave, "Tweaks", "Saves",
+                "Save Characters On Leave", 213, false, GlobalSettings.LeaveModes);
 
             SaS1ModOptions.SaS1ModOptions.RegisterConfig(GlobalSettings.Player1AimsCamera, "Tweaks", "Camera",
                 "Player 1 Aims Camera", 301);

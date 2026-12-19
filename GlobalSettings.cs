@@ -30,6 +30,12 @@ namespace SaS1Tweaks
         internal static ConfigEntry<bool> P2CanTriggerDoors;
         internal static ConfigEntry<bool> EnableExtraSaveSlots;
         internal static ConfigEntry<int> SaveSlots;
+        internal static ConfigEntry<string> SaveOnLeave;
+        internal const string LeaveOff = "Off";
+        internal const string LeavePlayer1 = "Only Player 1";
+        internal const string LeavePlayer2 = "Only Player 2";
+        internal const string LeaveBoth = "Both Players";
+        internal static readonly string[] LeaveModes = { LeaveOff, LeavePlayer1, LeavePlayer2, LeaveBoth };
 
         internal static ConfigEntry<string> P1AimsCameraBindEntry;
         internal static ConfigEntry<string> TogglePriorityBindEntry;
@@ -80,6 +86,11 @@ namespace SaS1Tweaks
                     "Number of save slots in the Load Game menu when Enable Extra Save Slots is on (10-40). " +
                     "The list scrolls when there are more rows than visible. Takes effect after restarting the game.",
                     new AcceptableValueRange<int>(MinSaveSlots, MaxSaveSlots)));
+
+            SaveOnLeave = config.Bind("Saves", "SaveOnLeave", LeaveOff,
+                new ConfigDescription(
+                    "Which characters are saved when the game window is closed during gameplay. With SaS1SplitScreen it also applies when Player 2 leaves split screen.",
+                    new AcceptableValueList<string>(LeaveModes)));
 
             P1AimsCameraBind = new Keybind(P1AimsCameraBindEntry);
             TogglePriorityBind = new Keybind(TogglePriorityBindEntry);

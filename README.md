@@ -32,6 +32,9 @@ Inventory:
 
 Saves:
 
+- Save Characters On Leave (default Off) saves Player 1, Player 2 or both when the game window
+  is closed during gameplay, and when Player 2 leaves split screen with SaS1SplitScreen. The
+  game's own quit menus already save. Force killing the game still loses unsaved progress.
 - Enable Extra Save Slots (default off) and Save Slots (10 to 40, default 20). When enabled, the
   Load Game character list keeps the 2 column x 5 row layout, scrolls rows with the mouse wheel or
   selection, shows a scrollbar, and draws the 1-based slot number in the top-left of every card.
