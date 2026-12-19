@@ -55,7 +55,7 @@ namespace SaS1Tweaks
             Player2 = new PlayerTweaks(Config, "Player 2");
 
             SkipInvalidInventoryItems = Config.Bind("Inventory", "SkipInvalidInventoryItems", true,
-                "Temporarily hide inventory entries with invalid catalog indexes so the item picker cannot crash on a corrupt save.");
+                "Temporarily hide inventory entries with invalid catalog indexes so loading a save and opening the item picker cannot crash on unknown items.");
 
             GlobalSettings.Bind(Config);
             HookMatchmakingGuard(Config);

@@ -27,8 +27,8 @@ Per player:
 
 Inventory:
 
-- Skip invalid inventory entries so a corrupt or modded item cannot crash the loadout picker or
-  the main inventory. The save file is not modified.
+- Skip invalid inventory entries so a corrupt or modded item cannot crash loading a save, the
+  loadout picker or the main inventory. The save file is not modified.
 
 Saves:
 

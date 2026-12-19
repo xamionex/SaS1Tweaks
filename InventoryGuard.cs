@@ -105,6 +105,30 @@ namespace SaS1Tweaks
             return false;
         }
 
+        /// <summary>The game calls this while loading a save and indexes the catalog with every entry.</summary>
+        [HarmonyPatch(typeof(PlayerInv), "HasInvItem")]
+        [HarmonyPrefix]
+        private static bool HasInvItem_Prefix(PlayerInv __instance, string p, ref bool __result)
+        {
+            if (SaS1Tweaks.SkipInvalidInventoryItems == null ||
+                !SaS1Tweaks.SkipInvalidInventoryItems.Value ||
+                __instance?.inventory == null || LootCatalog.category == null)
+                return true;
+
+            __result = false;
+            foreach (InvLoot loot in __instance.inventory)
+            {
+                if (loot != null && IsValid(loot) &&
+                    LootCatalog.category[loot.category].loot[loot.catalogIdx].name == p)
+                {
+                    __result = true;
+                    break;
+                }
+            }
+
+            return false;
+        }
+
         private static bool IsValid(InvLoot loot)
         {
             if (loot.category < 0 || loot.category >= LootCatalog.category.Length)
