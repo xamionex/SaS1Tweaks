@@ -90,10 +90,19 @@ namespace SaS1Tweaks
             Held[bindIndex, pad + 1] = held;
         }
 
+        // The game gives a controller that both players share to the co-op player, so it is checked first.
         private static Player PlayerForPad(int pad)
         {
             if (PlayerMgr.player == null)
                 return null;
+
+            int coopId = GameStateManager.coopPlayerIdx;
+            if (coopId >= 0 && coopId < PlayerMgr.player.Length)
+            {
+                Player coop = PlayerMgr.player[coopId];
+                if (coop != null && coop.active && coop.gamepadIdx == pad)
+                    return coop;
+            }
 
             foreach (Player player in PlayerMgr.player)
             {
